@@ -10,7 +10,7 @@
 %bcond_with tests
 
 Name:           fish
-Version:        4.9.3
+Version:        4.10.0
 Release:        1%{?dist}
 Summary:        Friendly interactive shell
 License:        GPL-2.0-only AND LGPL-2.0-or-later AND MIT AND PSF-2.0 AND (Apache-2.0 OR MIT) AND (Unlicense OR MIT) AND WTFPL AND Zlib
@@ -105,5 +105,8 @@ fi
 %{_docdir}/fish/
 
 %changelog
+* Tue Dec 22 2026 fish-copr crian <crian84@gmail.com> - 4.10.0-1
+- Update to fish 4.10.0
+
 * Tue Oct 27 2026 fish-copr crian <crian84@gmail.com> - 4.9.3-1
 - First COPR package: fish 4.9.3 from sources with vendored crates
