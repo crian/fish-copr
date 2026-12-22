@@ -11,7 +11,7 @@
 
 Name:           fish
 Version:        4.10.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Friendly interactive shell
 License:        GPL-2.0-only AND LGPL-2.0-or-later AND MIT AND PSF-2.0 AND (Apache-2.0 OR MIT) AND (Unlicense OR MIT) AND WTFPL AND Zlib
 URL:            https://fishshell.com
@@ -23,6 +23,7 @@ BuildRequires:  rust >= 1.85
 BuildRequires:  rust-srpm-macros
 BuildRequires:  cmake >= 3.15
 BuildRequires:  ninja-build
+BuildRequires:  xz
 BuildRequires:  gcc
 BuildRequires:  gettext
 BuildRequires:  git-core
@@ -68,7 +69,6 @@ export RUSTFLAGS="%{build_rustflags}"
 
 %install
 %cmake_install
-sed -i 's^/usr/local/^/usr/^g' %{buildroot}%{_datadir}/pkgconfig/fish.pc
 
 %check
 %if %{with tests}
@@ -80,17 +80,14 @@ export CI=1
 if [ "$1" = 1 ]; then
   if [ ! -f %{_sysconfdir}/shells ] ; then
     echo "%{_bindir}/fish" > %{_sysconfdir}/shells
-    echo "/bin/fish" >> %{_sysconfdir}/shells
   else
     grep -q "^%{_bindir}/fish$" %{_sysconfdir}/shells || echo "%{_bindir}/fish" >> %{_sysconfdir}/shells
-    grep -q "^/bin/fish$" %{_sysconfdir}/shells || echo "/bin/fish" >> %{_sysconfdir}/shells
   fi
 fi
 
 %postun
 if [ "$1" = 0 ] && [ -f %{_sysconfdir}/shells ] ; then
   sed -i '\!^%{_bindir}/fish$!d' %{_sysconfdir}/shells
-  sed -i '\!^/bin/fish$!d' %{_sysconfdir}/shells
 fi
 
 %files
@@ -99,12 +96,15 @@ fi
 %{_bindir}/fish_indent
 %{_bindir}/fish_key_reader
 %{_mandir}/man1/*.1*
-%config(noreplace) %{_sysconfdir}/fish/
+%dir %{_sysconfdir}/fish/
+%config(noreplace) %{_sysconfdir}/fish/config.fish
 %{_datadir}/fish/
 %{_datadir}/pkgconfig/fish.pc
 %{_docdir}/fish/
 
 %changelog
+* Tue Dec 22 2026 fish-copr crian <crian84@gmail.com> - 4.10.0-2
+- Package fixups: build requires xz, /etc/shells handling, config file ownership
 * Tue Dec 22 2026 fish-copr crian <crian84@gmail.com> - 4.10.0-1
 - Update to fish 4.10.0
 

@@ -74,9 +74,17 @@ jobs:
             exit 0
           fi
           branch="bump-fish-$NEW"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            echo "Branch $branch already exists."
+          if ! pr=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number'); then
+            echo "Failed to query pull requests."
+            exit 1
+          fi
+          if [ -n "$pr" ]; then
+            echo "PR for $branch already exists."
             exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo "Deleting stale branch $branch."
+            git push origin --delete "$branch"
           fi
 
           sed -i "s/^\(Version:\s*\).*/\1$NEW/" fish.spec
