@@ -95,10 +95,11 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git commit -am "Update fish to $NEW"
+          git commit -am "build(spec): bump fish to $NEW"
           git push origin "$branch"
+          body=$(printf 'Update to upstream fish %s and point the vendor source at\nrelease v%s. Merging this PR triggers the COPR build via webhook.' "$NEW" "$NEW")
           gh pr create \
-            --title "Update fish to $NEW" \
-            --body "Automatic bump to upstream release $NEW. The vendor tarball is attached to release v$NEW. Merging this PR will trigger the COPR build via webhook." \
+            --title "build(spec): bump fish to $NEW" \
+            --body "$body" \
             --base "${{ github.event.repository.default_branch }}" \
             --head "$branch"
